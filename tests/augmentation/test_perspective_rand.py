@@ -206,6 +206,22 @@ class TestRandomAffine(BaseTester):
         assert aug.transform_matrix.shape == torch.Size([1, 3, 3])
         assert aug.inverse(out).shape == x_data.shape
 
+    @pytest.mark.parametrize("translate", [0.1, torch.tensor(0.1)], ids=["float", "0d-tensor"])
+    def test_scalar_translate_bounds_both_axes(self, translate, device):
+        # A scalar ``t`` is the pair of maximum fractions ``(t, t)``. It was read as the range ``[0, t]``, which made
+        # the horizontal fraction 0, so ``translate=0.1`` only ever shifted vertically.
+        x_data = torch.rand(64, 1, 20, 30, device=device)
+        torch.manual_seed(0)
+        scalar = kornia.augmentation.RandomAffine(0.0, translate=translate, p=1.0)
+        scalar(x_data)
+        torch.manual_seed(0)
+        pair = kornia.augmentation.RandomAffine(0.0, translate=(0.1, 0.1), p=1.0)
+        pair(x_data)
+        self.assert_close(scalar._params["translations"], pair._params["translations"], rtol=0, atol=0)
+        dx = scalar._params["translations"][:, 0]
+        assert dx.abs().max() > 0
+        assert dx.abs().max() <= 0.1 * 30
+
     def test_gradcheck(self, device):
         input = torch.rand(1, 2, 5, 7, device=device, dtype=torch.float64)
         # p=1 with one parameter draw for every evaluation: at p=0 the op is the identity, whose gradient cannot fail.

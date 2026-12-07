@@ -35,6 +35,10 @@ from kornia.core.utils import _extract_device_dtype, _to_device_nonblocking
 __all__ = ["AffineGenerator"]
 
 
+def _is_scalar(value: Union[torch.Tensor, float, Tuple[float, float]]) -> bool:
+    return isinstance(value, (int, float)) or (isinstance(value, torch.Tensor) and value.dim() == 0)
+
+
 class AffineGenerator(RandomGeneratorBase):
     r"""Get parameters for ``affine`` for a random affine transform.
 
@@ -43,7 +47,8 @@ class AffineGenerator(RandomGeneratorBase):
         translate: tuple of maximum absolute fraction for horizontal
             and vertical translations. For example translate=(a, b), then horizontal shift
             is randomly sampled in the range -img_width * a < dx < img_width * a and vertical shift is
-            randomly sampled in the range -img_height * b < dy < img_height * b. Will not translate by default.
+            randomly sampled in the range -img_height * b < dy < img_height * b. A single number ``t`` is the same
+            as ``(t, t)``. Will not translate by default.
         scale: scaling factor interval, e.g (a, b), then scale is
             randomly sampled from the range a <= scale <= b. Will keep original scale by default.
         shear: Range of degrees to select from.
@@ -74,7 +79,7 @@ class AffineGenerator(RandomGeneratorBase):
     def __init__(
         self,
         degrees: Union[torch.Tensor, float, Tuple[float, float]],
-        translate: Optional[Union[torch.Tensor, Tuple[float, float]]] = None,
+        translate: Optional[Union[torch.Tensor, float, Tuple[float, float]]] = None,
         scale: Optional[Union[torch.Tensor, Tuple[float, float], Tuple[float, float, float, float]]] = None,
         shear: Optional[Union[torch.Tensor, float, Tuple[float, float]]] = None,
     ) -> None:
@@ -99,6 +104,10 @@ class AffineGenerator(RandomGeneratorBase):
                 device=device, dtype=dtype
             )
         )
+        if _translate is not None and _is_scalar(self.translate):
+            # ``_range_bound`` reads a scalar ``t`` as the range ``[0, t]``, but the pair is the maximum
+            # horizontal and vertical fractions: without this, ``translate=t`` never shifts horizontally.
+            _translate = _translate[1:].repeat(2)
         _scale: Optional[torch.Tensor] = None
         if self.scale is not None:
             if len(self.scale) == 2:

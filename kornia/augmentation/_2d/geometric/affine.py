@@ -47,7 +47,8 @@ class RandomAffine(GeometricAugmentationBase2D):
         translate: tuple of maximum absolute fraction for horizontal
             and vertical translations. For example translate=(a, b), then horizontal shift
             is randomly sampled in the range -img_width * a < dx < img_width * a and vertical shift is
-            randomly sampled in the range -img_height * b < dy < img_height * b. Will not translate by default.
+            randomly sampled in the range -img_height * b < dy < img_height * b. A single number ``t`` is the same
+            as ``(t, t)``. Will not translate by default.
         scale: scaling factor interval.
             If (a, b) represents isotropic scaling, the scale is randomly sampled from the range a <= scale <= b.
             If (a, b, c, d), the scale is randomly sampled from the range a <= scale_x <= b, c <= scale_y <= d.
@@ -73,7 +74,7 @@ class RandomAffine(GeometricAugmentationBase2D):
     Convention:
         - See :class:`~kornia.augmentation.GeometricAugmentationBase2D` for coordinates, defaults and inverse.
         - ``translate=(a, b)`` samples pixel offsets from ``[-a W, a W]`` and ``[-b H, b H]``; positive offsets
-          move content right and down.
+          move content right and down. A single number ``t`` means ``(t, t)``.
         - a positive ``degrees`` rotates the displayed image clockwise, unlike :class:`RandomRotation`
           (:doc:`/get-started/conventions`, `#4408 <https://github.com/kornia/kornia/issues/4408>`_).
         - ``shear`` draws degrees, converted to radians and applied about the image center with the sign and the
@@ -123,7 +124,7 @@ class RandomAffine(GeometricAugmentationBase2D):
     def __init__(
         self,
         degrees: Union[torch.Tensor, float, Tuple[float, float]],
-        translate: Optional[Union[torch.Tensor, Tuple[float, float]]] = None,
+        translate: Optional[Union[torch.Tensor, float, Tuple[float, float]]] = None,
         scale: Optional[Union[torch.Tensor, Tuple[float, float], Tuple[float, float, float, float]]] = None,
         shear: Optional[Union[torch.Tensor, float, Tuple[float, float]]] = None,
         resample: Union[str, int, Resample] = Resample.BILINEAR.name,

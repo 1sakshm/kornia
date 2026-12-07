@@ -72,11 +72,12 @@ class GeometricAugmentationBase2D(RigidAffineAugmentationBase2D):
           error the explicit range does. The bounds are ``(-360, 360)`` for :class:`RandomRotation`'s and
           :class:`RandomAffine`'s ``degrees`` and for :class:`RandomShear`'s and :class:`RandomAffine`'s
           ``shear``, ``(-1, 1)`` for :class:`RandomTranslate`'s ``translate_x`` and ``translate_y``,
-          ``(0, 1)`` for :class:`RandomAffine`'s ``translate``, and ``(-3, 3)`` for
-          :class:`RandomRotation90`'s ``times``. The 3D angle ranges -- :class:`RandomRotation3D`'s and
-          :class:`RandomAffine3D`'s ``degrees``, :class:`RandomAffine3D`'s ``shears`` and
-          :class:`RandomMotionBlur3D`'s ``angle`` -- raise ``ValueError`` past ``(-360, 360)``, in scalar and
-          explicit form.
+          and ``(-3, 3)`` for :class:`RandomRotation90`'s ``times``. :class:`RandomAffine`'s ``translate`` is
+          the exception: it is a pair of maximum fractions, not a range, so a scalar ``t`` in ``[0, 1]``
+          means ``(t, t)``, a shift of up to ``t`` of the width and of the height. The 3D angle ranges --
+          :class:`RandomRotation3D`'s and :class:`RandomAffine3D`'s ``degrees``, :class:`RandomAffine3D`'s
+          ``shears`` and :class:`RandomMotionBlur3D`'s ``angle`` -- raise ``ValueError`` past ``(-360, 360)``,
+          in scalar and explicit form.
 
     Note:
         Masks are resampled with nearest neighbour whatever ``resample`` the augmentation uses for images,
